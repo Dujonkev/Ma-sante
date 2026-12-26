@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HTTP autorisé pour l'adresse locale : le contenu est déjà chiffré par l'appli. -->
+<network-security-config><base-config cleartextTrafficPermitted="true" /></network-security-config>

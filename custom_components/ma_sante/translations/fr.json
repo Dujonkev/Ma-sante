@@ -1,0 +1,163 @@
+{
+  "title": "Ma Santé",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ajouter une personne",
+        "data": {
+          "name": "Prénom",
+          "person": "Personne",
+          "external_url": "Adresse externe de Home Assistant"
+        },
+        "data_description": {
+          "person": "Sert à afficher la photo sur la carte.",
+          "external_url": "En https, pour les envois hors de la maison. Laisse vide pour n'envoyer que sur le Wi-Fi de la maison."
+        }
+      },
+      "pair": {
+        "title": "Associer le téléphone",
+        "description": "1. Ouvre l'appli Ma Santé sur le téléphone et touche « Scanner le QR code ».\n2. Vise le code ci-dessous.\n3. Touche **Valider** ici.\n\nCe code donne accès à l'envoi de tes données : ne le partage pas.",
+        "data": {
+          "qr": "QR code",
+          "code": "Code à coller (sans appareil photo)"
+        }
+      }
+    },
+    "error": {
+      "name": "Indique un prénom.",
+      "url": "L'adresse doit commencer par https://"
+    },
+    "abort": {
+      "already_configured": "Cette personne est déjà ajoutée. Son QR code est dans ses options."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ma Santé",
+        "menu_options": {
+          "settings": "Objectifs et réglages",
+          "pair": "Afficher le QR code"
+        }
+      },
+      "settings": {
+        "title": "Objectifs et réglages",
+        "data": {
+          "goal_steps": "Pas par jour",
+          "goal_sleep": "Sommeil par nuit",
+          "goal_exercise": "Exercice par jour",
+          "person": "Personne",
+          "external_url": "Adresse externe de Home Assistant"
+        },
+        "data_description": {
+          "person": "Sert à afficher la photo sur la carte.",
+          "external_url": "En https, pour les envois hors de la maison. Laisse vide pour n'envoyer que sur le Wi-Fi de la maison. Après un changement, rescanne le QR code."
+        }
+      },
+      "pair": {
+        "title": "Associer le téléphone",
+        "description": "1. Ouvre l'appli Ma Santé sur le téléphone et touche « Scanner le QR code ».\n2. Vise le code ci-dessous.\n3. Touche **Valider** ici.\n\nCe code donne accès à l'envoi de tes données : ne le partage pas.",
+        "data": {
+          "qr": "QR code",
+          "code": "Code à coller (sans appareil photo)"
+        }
+      }
+    },
+    "error": {
+      "url": "L'adresse doit commencer par https://"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "steps_goal": {
+        "name": "Objectif de pas atteint"
+      }
+    },
+    "sensor": {
+      "steps": {
+        "name": "Pas"
+      },
+      "distance": {
+        "name": "Distance"
+      },
+      "active_calories": {
+        "name": "Calories actives"
+      },
+      "total_calories": {
+        "name": "Calories totales"
+      },
+      "floors": {
+        "name": "Étages"
+      },
+      "exercise": {
+        "name": "Exercice"
+      },
+      "sleep": {
+        "name": "Sommeil"
+      },
+      "sleep_deep": {
+        "name": "Sommeil profond"
+      },
+      "sleep_light": {
+        "name": "Sommeil léger"
+      },
+      "sleep_rem": {
+        "name": "Sommeil paradoxal"
+      },
+      "sleep_awake": {
+        "name": "Éveil nocturne"
+      },
+      "sleep_start": {
+        "name": "Endormissement"
+      },
+      "sleep_end": {
+        "name": "Réveil"
+      },
+      "heart_rate": {
+        "name": "Fréquence cardiaque"
+      },
+      "heart_rate_min": {
+        "name": "Fréquence cardiaque min"
+      },
+      "heart_rate_max": {
+        "name": "Fréquence cardiaque max"
+      },
+      "heart_rate_avg": {
+        "name": "Fréquence cardiaque moyenne"
+      },
+      "heart_rate_rest": {
+        "name": "Fréquence cardiaque au repos"
+      },
+      "hrv": {
+        "name": "Variabilité cardiaque"
+      },
+      "spo2": {
+        "name": "Oxygène sanguin"
+      },
+      "weight": {
+        "name": "Poids"
+      },
+      "body_fat": {
+        "name": "Masse grasse"
+      },
+      "blood_pressure_systolic": {
+        "name": "Tension systolique"
+      },
+      "blood_pressure_diastolic": {
+        "name": "Tension diastolique"
+      },
+      "respiratory_rate": {
+        "name": "Fréquence respiratoire"
+      },
+      "body_temperature": {
+        "name": "Température corporelle"
+      },
+      "last_workout": {
+        "name": "Dernière séance"
+      },
+      "last_sync": {
+        "name": "Dernière synchro"
+      }
+    }
+  }
+}

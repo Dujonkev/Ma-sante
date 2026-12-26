@@ -1,0 +1,163 @@
+{
+  "title": "Ma Santé",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a person",
+        "data": {
+          "name": "First name",
+          "person": "Person",
+          "external_url": "Home Assistant external address"
+        },
+        "data_description": {
+          "person": "Used for the picture on the card.",
+          "external_url": "https address used away from home. Leave empty to sync on your home Wi-Fi only."
+        }
+      },
+      "pair": {
+        "title": "Pair the phone",
+        "description": "1. Open the Ma Santé app on the phone and tap the scan button.\n2. Point it at the code below.\n3. Submit this form.\n\nThis code is secret: do not share it.",
+        "data": {
+          "qr": "QR code",
+          "code": "Code to paste (no camera)"
+        }
+      }
+    },
+    "error": {
+      "name": "Enter a name.",
+      "url": "The address must start with https://"
+    },
+    "abort": {
+      "already_configured": "This person already exists. The QR code is in its options."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ma Santé",
+        "menu_options": {
+          "settings": "Goals and settings",
+          "pair": "Show the QR code"
+        }
+      },
+      "settings": {
+        "title": "Goals and settings",
+        "data": {
+          "goal_steps": "Steps per day",
+          "goal_sleep": "Sleep per night",
+          "goal_exercise": "Exercise per day",
+          "person": "Person",
+          "external_url": "Home Assistant external address"
+        },
+        "data_description": {
+          "person": "Used for the picture on the card.",
+          "external_url": "https address used away from home. Leave empty to sync on your home Wi-Fi only. Scan the QR code again after a change."
+        }
+      },
+      "pair": {
+        "title": "Pair the phone",
+        "description": "1. Open the Ma Santé app on the phone and tap the scan button.\n2. Point it at the code below.\n3. Submit this form.\n\nThis code is secret: do not share it.",
+        "data": {
+          "qr": "QR code",
+          "code": "Code to paste (no camera)"
+        }
+      }
+    },
+    "error": {
+      "url": "The address must start with https://"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "steps_goal": {
+        "name": "Step goal reached"
+      }
+    },
+    "sensor": {
+      "steps": {
+        "name": "Steps"
+      },
+      "distance": {
+        "name": "Distance"
+      },
+      "active_calories": {
+        "name": "Active calories"
+      },
+      "total_calories": {
+        "name": "Total calories"
+      },
+      "floors": {
+        "name": "Floors"
+      },
+      "exercise": {
+        "name": "Exercise"
+      },
+      "sleep": {
+        "name": "Sleep"
+      },
+      "sleep_deep": {
+        "name": "Deep sleep"
+      },
+      "sleep_light": {
+        "name": "Light sleep"
+      },
+      "sleep_rem": {
+        "name": "REM sleep"
+      },
+      "sleep_awake": {
+        "name": "Awake time"
+      },
+      "sleep_start": {
+        "name": "Sleep start"
+      },
+      "sleep_end": {
+        "name": "Wake up"
+      },
+      "heart_rate": {
+        "name": "Heart rate"
+      },
+      "heart_rate_min": {
+        "name": "Minimum heart rate"
+      },
+      "heart_rate_max": {
+        "name": "Maximum heart rate"
+      },
+      "heart_rate_avg": {
+        "name": "Average heart rate"
+      },
+      "heart_rate_rest": {
+        "name": "Resting heart rate"
+      },
+      "hrv": {
+        "name": "Heart rate variability"
+      },
+      "spo2": {
+        "name": "Blood oxygen"
+      },
+      "weight": {
+        "name": "Weight"
+      },
+      "body_fat": {
+        "name": "Body fat"
+      },
+      "blood_pressure_systolic": {
+        "name": "Systolic blood pressure"
+      },
+      "blood_pressure_diastolic": {
+        "name": "Diastolic blood pressure"
+      },
+      "respiratory_rate": {
+        "name": "Respiratory rate"
+      },
+      "body_temperature": {
+        "name": "Body temperature"
+      },
+      "last_workout": {
+        "name": "Last workout"
+      },
+      "last_sync": {
+        "name": "Last sync"
+      }
+    }
+  }
+}
