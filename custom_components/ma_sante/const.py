@@ -1,7 +1,7 @@
 """Constantes de Ma Santé."""
 
 DOMAIN = "ma_sante"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 CONF_KEY = "key"
 CONF_PERSON = "person"

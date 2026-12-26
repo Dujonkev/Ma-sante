@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Carte : les mesures de plus de 24 h affichent leur date
+- Carte : un message prévient quand la nuit n'a pas de phases, car sa durée peut être une simple estimation
+
 ## 0.1.0
 
 Première version.

@@ -37,6 +37,11 @@ const dur = (min) => {
 };
 const hm = (ts) =>
   new Date(ts * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const dayMonth = (ts) =>
+  new Date(ts * 1000).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+// Une mesure de plus de 24 h affiche sa date, pour ne pas passer pour une mesure du jour.
+const isOld = (ts) => Date.now() / 1000 - ts > 86400;
+const when = (ts) => (isOld(ts) ? `le ${dayMonth(ts)}` : `à ${hm(ts)}`);
 const ago = (ts) => {
   if (!ts) return "Aucune synchro pour l'instant";
   const m = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60));
@@ -82,6 +87,8 @@ svg text{fill:var(--secondary-text-color);font-size:11px;font-family:inherit}
 .vit b{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
 .vit small{font-size:12px;font-weight:400;color:var(--secondary-text-color)}
 .vit span{font-size:13px;color:var(--secondary-text-color)}
+.vit .date{display:block;font-size:12px}
+.note{margin:8px 0 0;font-size:13px;color:var(--secondary-text-color)}
 .wo{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--divider-color)}
 .top+.wo{border-top:0}
 .wo>div:last-child{text-align:right;white-space:nowrap}
@@ -309,7 +316,7 @@ class MaSanteCard extends HTMLElement {
     const H = detailed ? 64 : 24;
     const legend = detailed
       ? `<div class="legend">${STAGES.map(([k, l, c]) => `<span><i style="background:${c}"></i>${l} ${dur(n[k])}</span>`).join("")}</div>`
-      : "";
+      : `<p class="note">Pas de phases enregistrées : cette durée peut être une simple estimation.</p>`;
     return `<section><div class="top"><h3>Sommeil</h3><span class="big">${dur(n.total)}</span></div>
       <svg class="plot" viewBox="0 0 ${W} ${H + 16}" role="img" aria-label="Phases de sommeil">${shapes}
       <text x="0" y="${H + 14}">${hm(n.start)}</text><text x="${W}" y="${H + 14}" text-anchor="end">${hm(n.end)}</text></svg>${legend}</section>`;
@@ -322,7 +329,7 @@ class MaSanteCard extends HTMLElement {
     const last = d.latest.heart_rate;
     if (pts.length < 2)
       return last
-        ? `<section><div class="top"><h3>Cœur</h3><span class="big">${nf(last.v)} bpm à ${hm(last.t)}</span></div></section>`
+        ? `<section><div class="top"><h3>Cœur</h3><span class="big">${nf(last.v)} bpm ${when(last.t)}</span></div></section>`
         : this._empty("Cœur", "Pas encore de mesure.");
     const W = 320;
     const H = 84;
@@ -347,7 +354,7 @@ class MaSanteCard extends HTMLElement {
       .filter((f) => f[1])
       .map(([l, v]) => `<span><b>${nf(v)}</b> ${l}</span>`)
       .join("");
-    return `<section><div class="top"><h3>Cœur sur 24 h</h3>${last ? `<span class="big">${nf(last.v)} bpm à ${hm(last.t)}</span>` : ""}</div>
+    return `<section><div class="top"><h3>Cœur sur 24 h</h3>${last ? `<span class="big">${nf(last.v)} bpm ${when(last.t)}</span>` : ""}</div>
       <svg class="plot" viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="Fréquence cardiaque sur 24 heures">
       ${[lo, hi].map((v) => `<line x1="26" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--divider-color)"/><text x="20" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join("")}
       <path class="line" style="color:${C.heart}" d="${path}" fill="none" stroke="${C.heart}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
@@ -384,13 +391,14 @@ class MaSanteCard extends HTMLElement {
 
   _vitals(d) {
     const l = d.latest;
+    const dated = (ts) => (isOld(ts) ? `<span class="date">${dayMonth(ts)}</span>` : "");
     const items = VITALS.filter((v) => l[v[0]]).map(
       ([k, label, unit, digits]) =>
-        `<div><b>${nf(l[k].v, digits)} <small>${unit}</small></b><span>${label}</span></div>`
+        `<div><b>${nf(l[k].v, digits)} <small>${unit}</small></b><span>${label}</span>${dated(l[k].t)}</div>`
     );
     if (l.bp_sys && l.bp_dia)
       items.push(
-        `<div><b>${nf(l.bp_sys.v)}/${nf(l.bp_dia.v)} <small>mmHg</small></b><span>Tension</span></div>`
+        `<div><b>${nf(l.bp_sys.v)}/${nf(l.bp_dia.v)} <small>mmHg</small></b><span>Tension</span>${dated(l.bp_sys.t)}</div>`
       );
     return items.length
       ? `<section><div class="top"><h3>Dernières mesures</h3></div><div class="vit">${items.join("")}</div></section>`

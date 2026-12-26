@@ -6,7 +6,7 @@ Une petite appli Android lit **Health Connect**, le point de rencontre des appli
 
 ![Carte Ma Santé](images/carte.png)
 
-> Version 0.1.0, première version de test. Vérifiée sur Home Assistant 2026.10 et 2026.12.
+> Vérifiée sur Home Assistant 2026.10 et 2026.12, avec un Galaxy S24 et Samsung Health.
 
 ## Sources
 
