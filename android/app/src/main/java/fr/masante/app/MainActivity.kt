@@ -22,6 +22,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import java.io.File
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -45,7 +47,7 @@ private fun Main() {
     val context = LocalContext.current
     val settings = remember { Settings(context) }
     val scope = rememberCoroutineScope()
-    var ui by remember { mutableStateOf(UiState()) }
+    var ui by remember { mutableStateOf(UiState(version = BuildConfig.VERSION_NAME)) }
 
     suspend fun refresh() {
         val status = HealthConnectClient.getSdkStatus(context)
@@ -81,6 +83,37 @@ private fun Main() {
         }
     }
 
+    fun checkUpdate() {
+        if (ui.updateState == UpdateState.CHECKING || ui.updateState == UpdateState.DOWNLOADING) return
+        ui = ui.copy(updateState = UpdateState.CHECKING)
+        scope.launch {
+            ui = try {
+                val update = Updater.check(BuildConfig.VERSION_NAME)
+                ui.copy(update = update, updateState = if (update == null) UpdateState.CURRENT else UpdateState.IDLE)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                ui.copy(updateState = UpdateState.FAILED)
+            }
+        }
+    }
+
+    fun update() {
+        val update = ui.update ?: return
+        if (ui.updateState == UpdateState.DOWNLOADING) return
+        ui = ui.copy(updateState = UpdateState.DOWNLOADING)
+        scope.launch {
+            ui = try {
+                Updater.install(context, Updater.download(update, File(context.cacheDir, "updates")))
+                ui.copy(updateState = UpdateState.IDLE)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                ui.copy(updateState = UpdateState.FAILED)
+            }
+        }
+    }
+
     fun pair(text: String?) {
         val pairing = Pairing.parse(text ?: return)
         if (pairing == null) {
@@ -110,6 +143,7 @@ private fun Main() {
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { scope.launch { refresh() } }
+    LaunchedEffect(Unit) { checkUpdate() }
     LaunchedEffect(ui.loaded) { if (ui.loaded && ui.paired != null && ui.granted > 0) sync() }
 
     MainScreen(
@@ -143,6 +177,8 @@ private fun Main() {
                 settings.pairing = null
                 scope.launch { refresh() }
             },
+            checkUpdate = ::checkUpdate,
+            update = ::update,
         ),
     )
 }

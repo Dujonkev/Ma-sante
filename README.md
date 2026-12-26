@@ -27,6 +27,10 @@ Une petite appli Android lit **Health Connect**, le point de rencontre des appli
 
 Ajoute l'intégration une fois par personne.
 
+## Mise à jour de l'appli
+
+Depuis la version 0.2.0, l'appli cherche une nouvelle version à chaque ouverture. Touche **Mettre à jour**, puis confirme dans Android. La première fois, Android demande d'autoriser Ma Santé à installer des applis.
+
 ## Carte
 
 Elle est chargée automatiquement et se règle dans l'éditeur visuel.

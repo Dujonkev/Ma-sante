@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Appli : elle prévient quand une nouvelle version existe et l'installe avec le bouton « Mettre à jour »
+
 ## 0.1.1
 
 - Carte : les mesures de plus de 24 h affichent leur date

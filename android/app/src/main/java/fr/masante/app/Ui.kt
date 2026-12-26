@@ -49,7 +49,12 @@ data class UiState(
     val error: String? = null,
     val source: String? = null,
     val sources: Map<String, String> = emptyMap(),
+    val version: String = "",
+    val update: Update? = null,
+    val updateState: UpdateState = UpdateState.IDLE,
 )
+
+enum class UpdateState { IDLE, CHECKING, CURRENT, DOWNLOADING, FAILED }
 
 class Actions(
     val scan: () -> Unit = {},
@@ -60,6 +65,8 @@ class Actions(
     val sync: () -> Unit = {},
     val source: (String?) -> Unit = {},
     val unpair: () -> Unit = {},
+    val checkUpdate: () -> Unit = {},
+    val update: () -> Unit = {},
 )
 
 private val Muted = Color(0xFFA9AFCF)
@@ -111,6 +118,15 @@ fun MainScreen(ui: UiState, actions: Actions) = Page {
 
     Text("Ma Santé", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
     if (!ui.loaded) return@Page
+
+    ui.update?.let {
+        Block("Version ${it.version} disponible") {
+            Note("Tu as la version ${ui.version}. Ton association et tes réglages sont conservés.")
+            if (ui.updateState == UpdateState.FAILED) Note("Le téléchargement a échoué. Vérifie la connexion et réessaie.", MaterialTheme.colorScheme.error)
+            val busy = ui.updateState == UpdateState.DOWNLOADING
+            Main(if (busy) "Téléchargement…" else "Mettre à jour", !busy, actions.update)
+        }
+    }
 
     Block("Home Assistant", ui.paired != null) {
         if (ui.paired == null) {
@@ -174,6 +190,17 @@ fun MainScreen(ui: UiState, actions: Actions) = Page {
         }
     }
 
+    if (ui.update == null) Row(verticalAlignment = Alignment.CenterVertically) {
+        val state = when (ui.updateState) {
+            UpdateState.CHECKING -> "Recherche…"
+            UpdateState.CURRENT -> "Ma Santé ${ui.version} est à jour"
+            UpdateState.FAILED -> "Recherche impossible"
+            else -> "Ma Santé ${ui.version}"
+        }
+        Text(state, Modifier.weight(1f), color = Muted, style = MaterialTheme.typography.bodyMedium)
+        TextButton(actions.checkUpdate, enabled = ui.updateState != UpdateState.CHECKING) { Text("Mises à jour") }
+    }
+
     if (paste) {
         var text by remember { mutableStateOf("") }
         AlertDialog(
@@ -198,6 +225,7 @@ fun PrivacyScreen(close: () -> Unit) = Page {
     Text("Tes données de santé", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
     Text("Ma Santé lit les données que tu autorises dans Health Connect et les envoie uniquement à ton Home Assistant.")
     Text("L'envoi est chiffré avec une clé connue de ton téléphone et de ton Home Assistant seulement. Il n'y a ni compte, ni publicité, ni statistiques d'usage.")
+    Text("Pour proposer ses mises à jour, l'appli demande à GitHub le numéro de la dernière version. Aucune donnée de santé n'est envoyée.")
     Text("L'appli n'écrit rien dans Health Connect. Pour effacer les données reçues, supprime la personne dans l'intégration Ma Santé de Home Assistant.")
     Main("Fermer", onClick = close)
 }

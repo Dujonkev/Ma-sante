@@ -54,6 +54,28 @@ class SyncTest {
         assertFalse(r.has("workouts"))
     }
 
+    @Test fun updateParsing() {
+        assertTrue(Updater.isNewer("0.10.0", "0.9.9")); assertTrue(Updater.isNewer("1.0", "0.9.9"))
+        assertFalse(Updater.isNewer("0.2.0", "0.2.0")); assertFalse(Updater.isNewer("0.1.9", "0.2.0")); assertFalse(Updater.isNewer("test", "0.1.0"))
+        fun release(url: String) = """{"tag_name":"v0.3.0","assets":[{"name":"MaSante-0.3.0.apk","digest":"sha256:ab","browser_download_url":"$url"}]}"""
+        val good = "https://github.com/Dujonkev/Ma-sante/releases/download/v0.3.0/MaSante-0.3.0.apk"
+        assertEquals(Update("0.3.0", good, "ab"), Updater.parse(release(good), "0.2.0"))
+        assertNull(Updater.parse(release("https://pirate.example/x.apk"), "0.2.0"))
+        assertNull(Updater.parse("""{"tag_name":"v0.3.0","assets":[]}""", "0.2.0"))
+    }
+
+    /** Recherche et téléchargement réels sur GitHub (MA_SANTE_ONLINE=1). */
+    @Test fun realUpdate() = runBlocking {
+        assumeTrue(System.getenv("MA_SANTE_ONLINE") == "1")
+        val update = Updater.check("0.1.0")!!
+        assertNotNull(update.sha256)
+        val file = Updater.download(update, java.io.File("build/updates"))
+        println("${update.version} ${file.length()}")
+        assertTrue(file.length() > 1_000_000)
+        assertNull(Updater.check("99.0.0"))
+        assertTrue(runCatching { Updater.download(update.copy(sha256 = "00"), java.io.File("build/updates")) }.isFailure)
+    }
+
     /** Envoi réel vers un Home Assistant de test (MA_SANTE_PAIR = contenu du QR code). */
     @Test fun realServer() = runBlocking {
         val code = System.getenv("MA_SANTE_PAIR").orEmpty()
