@@ -1,16 +1,17 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Clé de signature : fichier privé, jamais publié sur GitHub.
-val signing = Properties().apply {
-    val file = rootProject.file("keystore.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
-}
+// Même numéro de version que l'intégration : 0.1.0 donne le code 100.
+val appVersion = Regex("\"version\": \"([0-9.]+)\"")
+    .find(rootProject.file("../custom_components/ma_sante/manifest.json").readText())!!.groupValues[1]
+val appCode = appVersion.split(".").fold(0) { code, part -> code * 100 + part.toInt() }
+
+// Clé de signature : fichier privé, jamais publié sur GitHub (voir android/README.md).
+val keystore = rootProject.file("ma-sante.jks")
+val keystorePassword: String? = System.getenv("KEYSTORE_PASSWORD")
 
 android {
     namespace = "fr.masante.app"
@@ -19,15 +20,15 @@ android {
         applicationId = "fr.masante.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appCode
+        versionName = appVersion
     }
     signingConfigs {
-        if (!signing.isEmpty) create("release") {
-            storeFile = rootProject.file(signing.getProperty("storeFile"))
-            storePassword = signing.getProperty("storePassword")
-            keyAlias = signing.getProperty("keyAlias")
-            keyPassword = signing.getProperty("keyPassword")
+        if (keystore.exists() && keystorePassword != null) create("release") {
+            storeFile = keystore
+            storePassword = keystorePassword
+            keyAlias = "masante"
+            keyPassword = keystorePassword
         }
     }
     buildTypes {

@@ -21,7 +21,7 @@ Une petite appli Android lit **Health Connect**, le point de rencontre des appli
 
 1. Marketplace de Home Assistant (anciennement HACS), *Dépôts personnalisés* : ajoute `https://github.com/Dujonkev/ma-sante`, type *Intégration*, puis installe **Ma Santé**. À la main : copie `custom_components/ma_sante` dans `config/custom_components`.
 2. Redémarre Home Assistant.
-3. Installe l'APK, joint à la dernière version, sur le téléphone.
+3. Installe `MaSante-X.Y.Z.apk`, joint à la dernière [release](https://github.com/Dujonkev/ma-sante/releases), sur le téléphone.
 4. *Paramètres, Appareils et services, Ajouter une intégration, Ma Santé* : donne un prénom, puis scanne le QR code avec l'appli et touche **Valider**.
 5. Dans l'appli, choisis les autorisations, y compris l'accès en arrière-plan.
 
@@ -55,4 +55,4 @@ Créés quand la donnée arrive : distance, calories, étages, exercice, phases 
 
 ## Développement
 
-`python -m pytest tests` pour l'intégration (avec `pytest-homeassistant-custom-component`), `gradle :app:testDebugUnitTest` dans `android` pour l'appli.
+`python -m pytest tests` pour l'intégration (avec `pytest-homeassistant-custom-component`), `gradle :app:testDebugUnitTest` dans `android` pour l'appli. Publication et signature : voir [android/README.md](android/README.md).
