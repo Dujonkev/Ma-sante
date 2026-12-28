@@ -2,6 +2,13 @@
 
 Tes pas, ton sommeil, ton cœur et tes séances dans Home Assistant, sans cloud tiers.
 
+<p align="center">
+  <a href="https://github.com/Dujonkev/Ma-sante/releases"><img src="https://img.shields.io/github/v/release/Dujonkev/Ma-sante?label=version&color=0b5fa5" alt="Dernière version"></a>
+  <a href="https://github.com/Dujonkev/Ma-sante/actions/workflows/validation.yml"><img src="https://github.com/Dujonkev/Ma-sante/actions/workflows/validation.yml/badge.svg" alt="Validation"></a>
+  <a href="https://forum.hacf.fr/t/87003"><img src="https://img.shields.io/badge/forum-HACF-18BCF2" alt="Sujet sur le forum HACF"></a>
+  <a href="https://buymeacoffee.com/mrdjango"><img src="https://img.shields.io/badge/M'offrir%20un%20caf%C3%A9-FF813F?logo=buymeacoffee&logoColor=white" alt="M'offrir un café"></a>
+</p>
+
 Une petite appli Android lit **Health Connect**, le point de rencontre des applis santé sur Android, et envoie les données chiffrées à ton Home Assistant.
 
 ![Carte Ma Santé](images/carte.png)
