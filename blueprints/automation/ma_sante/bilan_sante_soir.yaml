@@ -1,0 +1,64 @@
+blueprint:
+  name: Ma Santé — Bilan santé du soir
+  description: >-
+    Envoie chaque soir un résumé de ta journée : pas parcourus, durée de sommeil
+    et fréquence cardiaque (capteurs facultatifs).
+  domain: automation
+  homeassistant:
+    min_version: 2024.12.0
+  source_url: https://github.com/Dujonkev/Ma-sante/blob/main/blueprints/automation/ma_sante/bilan_sante_soir.yaml
+  input:
+    heure:
+      name: Heure du bilan
+      default: "21:30:00"
+      selector:
+        time:
+    steps_sensor:
+      name: Capteur Pas du jour
+      selector:
+        entity:
+          filter:
+            - integration: ma_sante
+              domain: sensor
+    sleep_sensor:
+      name: Capteur Sommeil (facultatif)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - integration: ma_sante
+              domain: sensor
+    heart_sensor:
+      name: Capteur Fréquence cardiaque (facultatif)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - integration: ma_sante
+              domain: sensor
+    notify_device:
+      name: Appareil à notifier
+      selector:
+        device:
+          integration: mobile_app
+
+mode: single
+
+variables:
+  steps_ent: !input steps_sensor
+  sleep_ent: !input sleep_sensor
+  heart_ent: !input heart_sensor
+
+triggers:
+  - trigger: time
+    at: !input heure
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: "❤️ Bilan Ma Santé du jour"
+    message: >-
+      Pas : {{ states(steps_ent) }}
+      {% if sleep_ent %} · Sommeil : {{ states(sleep_ent) }} {{ state_attr(sleep_ent, 'unit_of_measurement') or '' }}{% endif %}
+      {% if heart_ent %} · Cœur : {{ states(heart_ent) }} {{ state_attr(heart_ent, 'unit_of_measurement') or '' }}{% endif %}
