@@ -120,10 +120,8 @@ class HealthReader(
                 }
                 val main = chosen.first()
                 val stages = JSONArray()
-                chosen.forEach { s ->
-                    if (s.stages.isEmpty()) stages.put(stage(s.startTime, s.endTime, "sleeping"))
-                    s.stages.forEach { p -> stageName(p.stage)?.let { stages.put(stage(p.startTime, p.endTime, it)) } }
-                }
+                if (main.stages.isEmpty()) stages.put(stage(main.startTime, main.endTime, "sleeping"))
+                main.stages.forEach { p -> stageName(p.stage)?.let { stages.put(stage(p.startTime, p.endTime, it)) } }
                 out.put(
                     day.toString(),
                     JSONObject().put("start", main.startTime.epochSecond).put("end", main.endTime.epochSecond)

@@ -73,8 +73,7 @@ def clean_sleep(raw: Any) -> dict[str, Any] | None:
     start, end = _number(raw.get("start")), _number(raw.get("end"))
     if start is None or end is None or end <= start:
         return None
-    stages = []
-    totals = dict.fromkeys(STAGES, 0.0)
+    raw_stages = []
     for item in _list(raw.get("stages"))[:2000]:
         if not isinstance(item, list) or len(item) != 3:
             continue
@@ -83,12 +82,27 @@ def clean_sleep(raw: Any) -> dict[str, Any] | None:
             continue
         if not isinstance(name, str) or name not in STAGES:
             continue
+        # Ignorer les phases hors de la nuit principale [start, end]
+        s_start = max(s_start, start)
+        s_end = min(s_end, end)
+        if s_end <= s_start:
+            continue
+        raw_stages.append([s_start, s_end, name])
+    raw_stages.sort()
+    stages = []
+    totals = dict.fromkeys(STAGES, 0.0)
+    prev_end = start
+    for s_start, s_end, name in raw_stages:
+        # Éviter tout double comptage si deux phases se chevauchent
+        s_start = max(s_start, prev_end)
+        if s_end <= s_start:
+            continue
         stages.append([s_start, s_end, name])
         totals[name] += (s_end - s_start) / 60
+        prev_end = s_end
     if not stages:
         stages = [[start, end, "sleeping"]]
         totals["sleeping"] = (end - start) / 60
-    stages.sort()
     detailed = totals["light"] + totals["deep"] + totals["rem"] > 0
     return {
         "start": start,
@@ -200,6 +214,12 @@ class HealthData:
         """Charger depuis le disque."""
         if stored := await self._store.async_load():
             self.data = {**empty(), **stored}
+            # Nettoyer les nuits déjà stockées (ex. phases hors fenêtre ou doublons).
+            cleaned = {}
+            for day, raw in _items(self.data.get("sleep")):
+                if (d := _day(day)) and (night := clean_sleep(raw)):
+                    cleaned[d] = night
+            self.data["sleep"] = cleaned
 
     async def async_save_now(self) -> None:
         """Enregistrer tout de suite."""
