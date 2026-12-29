@@ -148,8 +148,8 @@ class MaSanteCard extends HTMLElement {
       throw new Error("« sections » doit être une liste");
     const changed = this._config && this._config.entry_id !== config.entry_id;
     this._config = config;
-    if (changed && this._hass) {
-      this._selected = null;
+    if (this._hass && this.isConnected && (changed || (!this._unsub && !this._data))) {
+      if (changed) this._selected = null;
       this._start();
     }
     this._render();
@@ -158,11 +158,11 @@ class MaSanteCard extends HTMLElement {
   set hass(hass) {
     const restart = !this._hass || this._hass.connection !== hass.connection;
     this._hass = hass;
-    if (restart && this.isConnected) this._start();
+    if (restart && this.isConnected && this._config) this._start();
   }
 
   connectedCallback() {
-    if (this._hass) this._start();
+    if (this._hass && this._config) this._start();
     this._timer = setInterval(() => {
       const el = this.shadowRoot.querySelector(".sub");
       if (el && this._data) el.textContent = ago(this._data.last_sync);
@@ -181,6 +181,7 @@ class MaSanteCard extends HTMLElement {
   }
 
   async _start() {
+    if (!this._hass || !this._config) return;
     const token = ++this._token;
     this._stop();
     try {
