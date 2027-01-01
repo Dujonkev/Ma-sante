@@ -41,9 +41,20 @@ object Sender {
             when (val code = conn.responseCode) {
                 200 -> Unit
                 400 -> throw SendError("Le QR code n'est plus valable. Rescanne-le dans Home Assistant.", false)
+                404 -> throw SendError("Webhook introuvable sur Home Assistant. Vérifie que l'intégration Ma Santé est active.", true)
                 else -> throw SendError("L'adresse répond avec l'erreur $code.", true)
             }
-            val text = conn.inputStream.bufferedReader().use { it.readText() }
+            val text = conn.inputStream.use { input ->
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(4 * 1024)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                    if (out.size() > 64 * 1024) throw SendError("Réponse inattendue de Home Assistant.", true)
+                }
+                out.toString("UTF-8")
+            }
             // Home Assistant répond 200 et vide quand le webhook n'existe pas (encore).
             val reply = runCatching { Crypto.open(key, JSONObject(text)) }.getOrNull()
                 ?.takeIf { it.optString("re") == envelope.getString("n") }

@@ -18,10 +18,28 @@ data class Update(val version: String, val url: String, val sha256: String?)
 object Updater {
     private const val LATEST = "https://api.github.com/repos/Dujonkev/ma-sante/releases/latest"
     private const val DOWNLOADS = "https://github.com/dujonkev/ma-sante/releases/download/"
+    private const val MAX_JSON_BYTES = 256 * 1024
+    private const val MAX_APK_BYTES = 100L * 1024 * 1024
 
     /** Renvoie la nouvelle version, ou null si l'appli est à jour. */
     suspend fun check(current: String): Update? = withContext(Dispatchers.IO) {
-        parse(open(LATEST).inputStream.bufferedReader().use { it.readText() }, current)
+        val conn = open(LATEST, followRedirects = false)
+        try {
+            val bytes = conn.inputStream.use { input ->
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(8 * 1024)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                    if (out.size() > MAX_JSON_BYTES) throw IOException("Réponse GitHub trop longue")
+                }
+                out.toString("UTF-8")
+            }
+            parse(bytes, current)
+        } finally {
+            conn.disconnect()
+        }
     }
 
     fun parse(json: String, current: String): Update? {
@@ -55,23 +73,39 @@ object Updater {
     suspend fun download(update: Update, folder: File): File = withContext(Dispatchers.IO) {
         folder.deleteRecursively()
         folder.mkdirs()
+        val tmp = File(folder, "MaSante-${update.version}.apk.tmp")
         val file = File(folder, "MaSante-${update.version}.apk")
         val hash = MessageDigest.getInstance("SHA-256")
-        open(update.url).inputStream.use { input ->
-            file.outputStream().use { output ->
-                val buffer = ByteArray(64 * 1024)
-                while (true) {
-                    val size = input.read(buffer)
-                    if (size < 0) break
-                    hash.update(buffer, 0, size)
-                    output.write(buffer, 0, size)
+        val conn = open(update.url, followRedirects = true)
+        try {
+            var total = 0L
+            conn.inputStream.use { input ->
+                tmp.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val size = input.read(buffer)
+                        if (size < 0) break
+                        total += size
+                        if (total > MAX_APK_BYTES) throw IOException("Fichier trop volumineux")
+                        hash.update(buffer, 0, size)
+                        output.write(buffer, 0, size)
+                    }
                 }
             }
+        } catch (e: Exception) {
+            tmp.delete()
+            throw e
+        } finally {
+            conn.disconnect()
         }
         val sha = hash.digest().joinToString("") { "%02x".format(it) }
         if (update.sha256 != null && !update.sha256.equals(sha, ignoreCase = true)) {
-            file.delete()
+            tmp.delete()
             throw IOException("Fichier incomplet")
+        }
+        if (!tmp.renameTo(file)) {
+            tmp.delete()
+            throw IOException("Impossible d'enregistrer la mise à jour")
         }
         file
     }
@@ -86,10 +120,11 @@ object Updater {
         )
     }
 
-    private fun open(url: String): HttpURLConnection {
+    private fun open(url: String, followRedirects: Boolean): HttpURLConnection {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 10_000
         conn.readTimeout = 30_000
+        conn.instanceFollowRedirects = followRedirects
         conn.setRequestProperty("User-Agent", "MaSante")
         if (conn.responseCode != 200) {
             conn.disconnect()
