@@ -1,0 +1,3 @@
+pytest-homeassistant-custom-component
+# La carte est servie par l'intégration frontend, nécessaire aux tests de bout en bout.
+home-assistant-frontend

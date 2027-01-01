@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.2
+
+- **Sommeil** : plus de double comptage quand des phases débordent de la nuit ou se chevauchent.
+
+## 0.2.1
+
+- **Carte** : l'abonnement aux données démarre même si Home Assistant est prêt avant la configuration de la carte.
+- **2 blueprints** : « Objectif de pas atteint » et « Bilan santé du soir ».
+
 ## 0.2.0
 
 - Appli : elle prévient quand une nouvelle version existe et l'installe avec le bouton « Mettre à jour »
