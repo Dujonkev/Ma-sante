@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- **Application Android 0.2.3** : fermeture garantie des connexions dans `Updater`, téléchargement atomique (`.tmp` + vérification SHA-256 + plafond de taille), message explicite sur erreur HTTP 404 et plafond de lecture dans `Sender`.
+
 ## 0.2.2
 
 - **Sommeil** : plus de double comptage quand des phases débordent de la nuit ou se chevauchent.
