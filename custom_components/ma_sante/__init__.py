@@ -99,11 +99,18 @@ async def _async_handle_webhook(
     entry: MaSanteEntry, request: web.Request
 ) -> web.Response:
     """Recevoir un envoi chiffré du téléphone."""
-    if (request.content_length or 0) > MAX_BODY:
+    if request.content_length is not None and request.content_length > MAX_BODY:
         return web.Response(status=HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
     key = entry.data[CONF_KEY]
     try:
-        envelope = await request.json()
+        # Content-Length peut être absent sur un transfert chunked : plafonner
+        # également la lecture effective pour éviter un corps JSON sans limite.
+        body = bytearray()
+        async for chunk in request.content.iter_chunked(64 * 1024):
+            body.extend(chunk)
+            if len(body) > MAX_BODY:
+                return web.Response(status=HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+        envelope = json.loads(body)
         message = crypto.decrypt(key, envelope, crypto.AAD_REQUEST)
     except (ValueError, crypto.DecryptError):
         _LOGGER.warning("Envoi refusé pour %s : message illisible", entry.title)
